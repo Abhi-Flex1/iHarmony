@@ -1,0 +1,13 @@
+[    0.182484][    T1] [pid=1][BEGET][INFO][fstab_mount.c:996]Mount /dev/block/ubdb to /usr successful
+[    0.182676][    T1] [pid=1][BEGET][INFO][fstab_mount.c:996]Mount /dev/block/ubdc to /vendor successful
+[    0.464678][    T1] [pid=1][BEGET][INFO][fstab_mount.c:996]Mount /dev/block/ubdd to /data successful
+[    0.687094][    T1] [pid=1][access_token][ERROR] [TryAddPermissionToKernel:1003]Failed to add native permission list to kernel, process name=samgr, tokenId=671888924, ret=-2.
+[    1.062874][    T1] [pid=1][access_token][ERROR] [TryAddPermissionToKernel:1003]Failed to add native permission list to kernel, process name=samgr, tokenId=671888924, ret=-2.
+[    1.091039][   T86] [pid=86][Init][INFO][init_service.c:291]ServiceExec hilogd
+[    1.107715][   T93] [pid=93][Init][INFO][init_service.c:291]ServiceExec samgr
+[    1.108837][   T95] [pid=95][Init][INFO][init_service.c:291]ServiceExec appspawn
+[    1.340803][   T93] SAMGR: main called, enter System Ability Manager 
+[    1.436017][   T93] SAMGR: InitProfile spend 91ms
+[    1.436545][   T93] SAMGR: System Ability Manager enter init
+[    1.442894][  T119] SAMGR: CanRequest callingTkid:3044, tokenType:0
+[    1.442936][  T119] SAMGR: AddSystemAbilityInner PERMISSION DENIED!

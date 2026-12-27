@@ -1,0 +1,89 @@
+[    0.291837][    T1] Darwin user network: eth0 registered without host carrier (-50)
+[    0.294898][   T12] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+iHarmony / OpenHarmony 7.0 / recovery shell
+Linux (none) 6.18.67-g2be1646483dc #2 SMP Wed Dec 23 16:45:28 JST 2026 aarch64 Toybox
+System files are in /system and /vendor. Use poweroff -f to shut down.
+/bin/sh: No controlling tty: open /dev/tty: No such device or address
+/bin/sh: warning: won't have full job control
+ohos # uname -m
+aarch64
+ohos # ls /system/app
+Bluetooth
+DHardware_UI
+LocationDialog
+PortalLogin
+SceneBoard
+VpnDialog
+com.example.distributedcalc
+com.example.kikakeyboard
+com.hmos.mediacontroller
+com.huawei.ohos.superbrightflashlight
+com.ohos.UserFile.ExternalFileManager
+com.ohos.amsdialog
+com.ohos.arkwebcore
+com.ohos.backgroundtaskmgr.resources
+com.ohos.browser
+com.ohos.calendar
+com.ohos.calendardata
+com.ohos.callrecorder
+com.ohos.callsetting
+com.ohos.callui
+com.ohos.camera
+com.ohos.certificatemanager
+com.ohos.communicationsetting
+com.ohos.contacts
+com.ohos.contactsdataability
+com.ohos.devicemanagerui
+com.ohos.distributedmusicplayer
+com.ohos.dlpmanager
+com.ohos.emergencycommunication
+com.ohos.filemanager
+com.ohos.filepicker
+com.ohos.floatingnavigation
+com.ohos.formrenderservice
+com.ohos.inputmethodchoosedialog
+com.ohos.intelligentscene
+com.ohos.launcher
+com.ohos.medialibrary.MediaLibraryData
+com.ohos.mms
+com.ohos.note
+com.ohos.notificationdialog
+com.ohos.pasteboarddialog
+com.ohos.permissionmanager
+com.ohos.photos
+com.ohos.players
+com.ohos.powerdialog
+com.ohos.ringtonelibrary.RingtoneLibraryData
+com.ohos.screenshot
+com.ohos.security.privacycenter
+com.ohos.settings
+com.ohos.settings.faceauth
+com.ohos.settingsdata
+com.ohos.simcardmanagement
+com.ohos.soundrecorder
+com.ohos.spooler
+com.ohos.startup_guide
+com.ohos.systemui
+com.ohos.telephonydataability
+com.ohos.tips
+com.ohos.updateapp
+com.ohos.useriam.authwidget
+com.usb.right
+com.wifiservice.portallogin
+dev.patrickgold.florisboard
+ohos.global.systemres
+ohos.samples.clock
+ohos.telephony.resources
+org.oniroproject.installprompt
+org.oniroproject.nlp
+org.oniroproject.oniro_appstore
+ohos # ls /vendor/etc
+audio                hdfconfig              power_config
+battery              init                   ressched
+cgroup_sched         init.emulator.cfg      soc_perf
+distributedhardware  init.emulator.usb.cfg  thermal_config
+fstab.emulator       param                  window
+ohos # echo $((7*9))
+63
+ohos # poweroff -f
+[    0.472240][   T87] reboot: Power down

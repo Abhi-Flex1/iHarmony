@@ -1,0 +1,10 @@
+Verified system.img
+Verified updater.img
+Verified vendor.img
+Verified userdata.img
+Recovery passed 0
+Recovery passed 1
+Recovery passed 2
+Recovery passed 3
+Recovery passed 4
+Reproduced system boot blocker 5

@@ -1,0 +1,6 @@
+.deps/
+build/
+*.ipa
+*.ipa.sha256
+.DS_Store
+__pycache__/
