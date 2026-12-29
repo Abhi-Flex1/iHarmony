@@ -1,0 +1,48 @@
+Physical iPhone Air, installed development build before 0.8.1. Settings scroll over USB.
+The recording is limited to 60 Hz. Count a change when >0.5% of sampled pixels in the central area differ by >18 luma values. This is a visual estimate, not the Metal frame counter.
+0 52 44
+1 50 48
+2 53 53
+3 56 50
+4 60 49
+5 51 45
+6 49 48
+7 49 44
+8 53 53
+9 52 48
+10 60 50
+11 60 46
+12 60 52
+13 60 50
+14 60 47
+15 60 47
+16 60 48
+17 60 49
+18 59 42
+19 59 49
+Changes 962 Max interval (s) 0.216667
+Mac offscreen Metal, cache MiB 192, 4 CPUs except 224 MiB with 3 CPUs. Single runs. Other build work overlapped the three-CPU run.
+Visible 33.22s
+Scroll 2.001s 49.47 fps, longest sampled gap 199.3 ms
+Scroll 2.001s 51.47 fps, longest sampled gap 101.4 ms
+Scroll 2.000s 53.00 fps, longest sampled gap 53.4 ms
+Scroll 2.001s 54.48 fps, longest sampled gap 49.8 ms
+Mac offscreen Metal, cache MiB 256, 4 CPUs except 224 MiB with 3 CPUs. Single runs. Other build work overlapped the three-CPU run.
+Visible 33.46s
+Scroll 2.001s 50.97 fps, longest sampled gap 188.8 ms
+Scroll 2.001s 53.97 fps, longest sampled gap 48.7 ms
+Scroll 2.001s 54.97 fps, longest sampled gap 67.1 ms
+Scroll 2.000s 54.50 fps, longest sampled gap 63.2 ms
+Mac offscreen Metal, cache MiB 384, 4 CPUs except 224 MiB with 3 CPUs. Single runs. Other build work overlapped the three-CPU run.
+Visible 33.75s
+Scroll 2.001s 50.48 fps, longest sampled gap 202.1 ms
+Scroll 2.001s 52.97 fps, longest sampled gap 63.9 ms
+Scroll 2.000s 51.99 fps, longest sampled gap 52.5 ms
+Scroll 2.001s 50.47 fps, longest sampled gap 89.6 ms
+Mac offscreen Metal, cache MiB 224, 4 CPUs except 224 MiB with 3 CPUs. Single runs. Other build work overlapped the three-CPU run.
+Visible 44.91s
+Scroll 2.001s 41.49 fps, longest sampled gap 216.8 ms
+Scroll 2.001s 42.98 fps, longest sampled gap 64.9 ms
+Scroll 2.000s 43.99 fps, longest sampled gap 52.2 ms
+Scroll 2.000s 42.00 fps, longest sampled gap 50.8 ms
+[    1.481020][  T182] EXT4-fs (ubdd): resized filesystem to 1572864

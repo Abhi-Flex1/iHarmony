@@ -14,5 +14,5 @@ for n in [120,180] {
         c.addCurve(to:CGPoint(x:142,y:y+9),control1:CGPoint(x:80,y:y+45),control2:CGPoint(x:100,y:y-45))
         c.strokePath()
     }
-    try bitmap.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:"build/Payload/iHarmony.app/Icon60@\(n/60)x.png"))
+    try bitmap.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:"\(CommandLine.arguments[1])/Icon60@\(n/60)x.png"))
 }

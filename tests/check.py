@@ -10,7 +10,7 @@ def run(full,index):
     a.settimeout(.4)
     log=bytearray()
     sent=False
-    limit=time.monotonic()+(20 if full else 8)
+    limit=time.monotonic()+(90 if full else 15)
     with (deps/f'host-{index}.log').open('wb') as out:
         p=subprocess.Popen([deps/'host',folder,'full' if full else 'shell',str(b.fileno())],pass_fds=[b.fileno()],stdout=out,stderr=out)
         b.close()
@@ -21,7 +21,7 @@ def run(full,index):
                 if not chunk:break
                 log+=chunk
                 if full:
-                    if b'AddSystemAbilityInner PERMISSION DENIED' in log:break
+                    if b'key: bootevent.appfwk.ready' in log and b'key: bootevent.renderservice.ready' in log:break
                 elif b'ohos #' in log and not sent:
                     a.sendall(b'uname -m\nls /system/app\nls /vendor/etc\necho $((7*9))\npoweroff -f\n')
                     sent=True
@@ -31,9 +31,10 @@ def run(full,index):
             a.close()
             (deps/f'serial-{index}.log').write_bytes(log)
     if full:
-        for x in [b'ubdd to /data successful',b'ServiceExec samgr',b'ServiceExec appspawn',b'AddSystemAbilityInner PERMISSION DENIED']:
+        for x in [b'ubdd to /data successful',b'ServiceExec samgr',b'ServiceExec appspawn',b'set samgr ready ret : succeed',b'key: bootevent.renderservice.ready',b'key: bootevent.appfwk.ready']:
             assert x in log,x
-        print('Reproduced system boot blocker',index,flush=True)
+        assert b'Kernel panic' not in log
+        print('System startup checks passed',index,flush=True)
     else:
         for x in [b'ohos #',b'aarch64',b'SceneBoard',b'fstab.emulator',b'\n63\r']:
             assert x in log,x

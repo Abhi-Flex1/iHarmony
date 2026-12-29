@@ -1,41 +1,62 @@
-# iHarmony
+# iHarmony 0.1
 
-Experimental OpenHarmony 7.0 ARM64 guest on iPhone using [Kernarium](https://github.com/imxieyi/Kernarium) from Andarium 1.4. The native User-Mode Linux kernel runs guest userspace with the gadgets interpreter. Android AOT translations are disabled and no debugger or JIT entitlement is requested. No UTM or QEMU runtime.
+[Download iHarmony 0.1](https://github.com/Abhi-Flex1/iHarmony/releases/tag/v0.1) for iPhone running iOS 26 or later. The IPA requires signing or a compatible container. The release page lists tested features and limitations.
 
-**Status** · Recovery shell verified on Apple silicon macOS. System init mounts system, vendor and data, then service registration fails. No working graphical shell, touch, HAP launch, audio or networking. The iPhone app and zContainer install have not been tested. See [test evidence](evidence/) and [cloud handoff](DEVIN.md).
+iHarmony runs the ARM64 OpenHarmony 7.0 user space from Oniro 7.0.7 on a native User-Mode Linux kernel. It uses [Kernarium](https://github.com/imxieyi/Kernarium/tree/4c56c337e5f5ab658e9fe49706e817cba2ffb61d) and its Andarium graphics and execution components. The app always selects the gadgets engine. It requires no JIT entitlement or debugger.
 
-## Design
+## Using the guest
 
-- [Oniro v7.0.7](https://github.com/eclipse-oniro4openharmony/device_board_oniro/releases/tag/v7.0.7) supplies OpenHarmony 7.0 userspace. Its machine kernel is unused. The initramfs gains a separate recovery entry point. The vendor patch maps userdata to UML's ubdd and replaces three emulator-specific pre-init commands with Binder filesystem setup. This is specific to the pinned image.
-- [Andarium 1.4](https://github.com/imxieyi/Kernarium/releases/tag/andarium-1.4) supplies the signed-carrier kernel and runtime for device builds. The host calls the low-level emulator ABI. A local library supplies the empty AOT range required by the device framework. macOS tests build the engine from source and embed the matching kernel. No Android system image is booted.
-- Recovery mounts /system and /vendor read-only. System boot is a diagnostic serial log. Its guest storage persists, and first launch needs up to 9 GB free. Avoid putting private data in this development image. Only one boot per process is supported. Shut down the recovery shell with `poweroff -f` and relaunch.
+Choose System boot and tap Start OpenHarmony. Keep the app open during startup and allow 9 GB free. Swipe up to unlock. OpenHarmony draws the status bar and the three navigation keys. Change their order or return to gestures under Settings → System → System navigation. The device build connects the host battery through Kernarium's Virtio battery service. The network indicators still describe the emulated modem and WLAN. A two-finger tap opens the serial log. Tap Display to return. Relaunch iHarmony to change modes. Recovery mounts system and vendor read-only and accepts shell commands including `poweroff -f`.
 
-## Reproduce
+- The iOS 26 launcher uses native UIKit and Liquid Glass. During startup, switch to Serial log for diagnostics. In the full-screen guest, swipe from the upper right for OpenHarmony controls. The app requests top and bottom edge gesture deferral. iOS determines whether a second swipe is required.
+- The device requires Metal with Virtio-GPU, Virgl, Zink and KosmicKrisp. The guest runs at 720 × 1568 and 320 dpi. VKMS is used for simulator testing. The device requests a 60 or 120 Hz display mode based on the screen. Show frame rate reports fresh guest updates and completed Metal presentations separately on the device. The simulator reports UIKit submissions. The Mac probe counts fresh guest frames separately. Neither the iOS refresh cadence nor constant guest FPS is guaranteed.
+- User-mode Ethernet provides outgoing networking and DNS for system boot. The Oniro App Store installed Oniro Browser in the Mac test guest. The app uses the host network connection. OpenHarmony's Wi-Fi and cellular icons do not mirror iOS radio state.
+- Camera, microphone, location and motion sharing start off. Enable them before boot. Location and motion updates pause when the scene becomes inactive. The sensor bridge accepts GPS, accelerometer, gyroscope, magnetic field, pressure and proximity samples. Proximity monitoring may blank the phone screen when covered. Treat the guest as a single trust domain. Only enable access for trusted software.
+- Brightness and built-in media volume changes come from OpenHarmony SettingsData. Volume uses the iOS system volume view and may be unavailable on some routes. The flashlight bridge listens for SceneBoard tile taps when camera access is enabled. Its tile can show the wrong state because the virtual camera service rejects flash commands. The app turns off a torch it activated when leaving the foreground.
+- The vibrator listener maps timed effects to Core Haptics for up to two seconds and approximates patterns with impacts. Camera capture uses a single-plane V4L2 adapter for Kernarium. Camera preview, capture, microphone, system volume, torch, haptics and live sensors are experimental. A successful guest event or a video device node does not confirm physical hardware operation.
+- The display uses the current iPhone window’s safe area to lower the status bar and raise OpenHarmony navigation. The guest still receives edge touches. Control Center tile colors are set by SceneBoard.
+- Precompiled libraries enables a signed ahead-of-time translation built from 22 Oniro libraries. The CPU checks guest page contents before running a translation. The Mesa and ACE translations cover subsets of their executable segments to keep ARM64 branches in range. Uncovered instructions run on the interpreter. The switch lets you compare the same disk with the interpreter alone.
+- Memory follows the runtime’s recommended budget for the selected CPU count, iOS process limit, physical RAM and available address space. A restricted process can have a 1.5 GiB ceiling. Select less RAM to leave room for the host. The GPU budget is recomputed at launch.
+- Storage is shown in decimal GB tiers, following OpenHarmony’s rounding of system and data capacity. For example, 16 GB uses an 11 GiB data image plus the system partition and filesystem overhead. Storage grows at boot and cannot shrink. The slider accounts for blocks already allocated and reserves 5 GiB of host space. A sparse disk can run out of host space before reaching its nominal size. Back up your container before upgrading.
+- Storage accounting uses the guest’s userdata block alias and Linux user quotas. On legacy disks an external quota file starts per-user accounting from the upgrade onward. The filesystem supplies the total and free space. Existing apps and files stay on the same disk.
+- The HD vendor disk has its own filename so upgrading preserves user data. The app runs one guest per process. Keep private information out of this development image.
 
-Use an arm64 Mac with macOS 27, Python 3.11+, CMake 3.27+, Ninja and Apple command-line tools. Allow 20 GB free. Run from the repo root. Preparation downloads pinned upstream artifacts, verifies SHA-256 and builds a local guest bundle. Binaries and caches are excluded from Git.
+## Build
+
+Use an Apple silicon Mac with Xcode 27, the Metal toolchain, Python 3.11+, CMake, Ninja, Meson, Mako, PyYAML, packaging, pkg-config, autoconf, automake, libtool, GLib, Homebrew e2fsprogs, LLVM, LLD, GNU sed, coreutils and GNU make. Select the full Xcode installation and put the Python build tools on PATH. Use a clean, case-sensitive directory for the kernel build.
 
 ```sh
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+export IH_WORK=/Volumes/iHarmonyBuild
 bash scripts/prepare.sh
+bash kernel/prepare.sh
+bash kernel/build.sh
 bash scripts/mac-test.sh
+bash scripts/ios.sh
 ```
 
-Tests verify disk hashes, wrong-size rejection, repeat imports, five independent guest sessions with commands and clean shutdowns, and **reproduction of the current service failure**. Update the last assertion when the port advances. A green run does not mean that OpenHarmony finished booting.
+Preparation verifies the pinned upstream archives, packages sparse guest images, and generates the AOT framework inputs. The first device build also compiles GPU and network dependencies. The build writes `build/iHarmony-0.1.ipa`. The ad hoc signed IPA needs re-signing with its nested frameworks before installation. No provisioning profile is supplied.
 
-For an iPhone Simulator with Xcode 27 and a booted iOS 26+ runtime, try the unverified source build below. The device frameworks cannot run in Simulator.
+The host suite checks the display mailbox, disk hashes, wrong-size and repeat imports, five recovery sessions and system service startup. Run the iOS simulator separately with a booted iPhone simulator and its UDID.
 
 ```sh
-xcrun simctl list devices
-UDID="YOUR_BOOTED_IPHONE_UUID" bash scripts/simulator.sh
+export UDID=YOUR_BOOTED_IPHONE_UUID
+bash scripts/simulator.sh
+SIMCTL_CHILD_IH_BOOT=system xcrun simctl launch --terminate-running-process "$UDID" dev.abhiflex1.iharmony
+bash scripts/ui-test.sh testUnlock
 ```
 
-For an ad hoc signed device archive targeting arm64 iOS 26+, use the following. A container must re-sign the executable and nested frameworks. No provisioning profile is supplied.
+The UI test requires XcodeGen. It checks that the guest fills the screen, that UIKit supplies no navigation buttons, and sends the swipe. Inspect its screenshot attachments to confirm the launcher appeared.
 
-```sh
-bash scripts/prepare.sh device
-SDKROOT="$(xcrun --sdk iphoneos --show-sdk-path)" bash scripts/ios.sh
-```
+## Guest integration
 
-The local prototype was built with Apple Clang and the Theos iPhoneOS16.5.sdk at 4e758fde09452752d94494591eba65624e4aa56e. It used ZIP range extraction for the upstream frameworks. The preparation script downloads and verifies the entire release instead. The full clean build and simulator script still need validation on Xcode. The IPA passed macOS codesign verification and ZIP integrity checks. Neither test runs the app.
+The vendor configuration mounts an updated capability list at early init. Only the Floatingnavigation entry changes. The build checks its distribution certificate against the pinned SystemUI signer before generating the list. The system partition and HAP stay unchanged. A one-shot guest service waits for SettingsData and inserts missing owner preferences in a single transaction. Existing choices take precedence.
+
+## Metal profiling
+
+Run `bash scripts/profile.sh` after preparation and kernel build on a Mac with Metal 4 and APFS. The probe boots a temporary copy of the guest using four CPUs, the offscreen Metal backend and the same AOT artifact as the device build. It unlocks, opens Settings, and sends four up/down drags. Check `.deps/settings.png` and `.deps/scroll.png` before using the numbers. The sequence assumes the default launcher layout and previously initialized data. A first boot can take longer. The probe reports new scanouts per elapsed second and the longest gap observed at the input sampling cadence. Sampling cannot establish exact presentation times on a phone.
+
+Run `IH_CAM_TEST=ON bash scripts/profile.sh` for the synthetic camera probe. Inspect `.deps/camera.png` to check the Camera app. This test never uses the Mac’s physical camera.
 
 ## License
 

@@ -24,10 +24,8 @@ fetch oniro.zip https://github.com/eclipse-oniro4openharmony/device_board_oniro/
 unzip -oq oniro.zip images/ramdisk.img
 python3 ../scripts/ramdisk.py
 unzip -op oniro.zip images/vendor.img > guest/vendor.img
+unzip -op oniro.zip images/system.img > guest/system.img
 python3 ../scripts/patch.py
-if [[ "${1:-}" = device ]]; then
-    fetch Andarium.ipa "$release/Andarium-1.4-27.ipa" ae05d8d8f17a6c5afa3148ec611a6e625a6dd6acea8bfbb55a814d9e16a8dbd5
-    unzip -oq Andarium.ipa 'Payload/Andarium.app/Frameworks/*' -x '*UmlArm64Aot*'
-fi
 cd ..
 python3 scripts/pack.py
+python3 scripts/aot.py
