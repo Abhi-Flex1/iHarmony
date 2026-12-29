@@ -27,11 +27,17 @@ cmake --build .deps/mac-oh --target probe -j6
 export DYLD_FRAMEWORK_PATH="$root/.deps/mac-oh/lib:$root/$prefix/Frameworks"
 export UML_GPU_FRAME_STATS=1
 python3 - <<'PY'
-import subprocess,tempfile,pathlib
+import subprocess,tempfile,pathlib,zipfile,shutil
 for shot in ('settings','scroll','recents','home','camera'):
     pathlib.Path('.deps',shot+'.png').unlink(missing_ok=True)
 with tempfile.TemporaryDirectory(dir='.deps') as scratch:
     subprocess.run(['cp','-cR','.deps/guest',scratch+'/disks'],check=True)
+    with zipfile.ZipFile('.deps/oniro.zip') as archive:
+        for name in ('userdata.img','updater.img'):
+            disk=pathlib.Path(scratch,'disks',name)
+            if not disk.exists():
+                with archive.open('images/'+name) as src,disk.open('wb') as dst:
+                    shutil.copyfileobj(src,dst,1024*1024)
     with open('.deps/profile-serial.log','wb') as log:
         proc=subprocess.Popen(['.deps/mac-oh/probe',scratch+'/disks'],stdin=subprocess.PIPE,stdout=log)
         try:
